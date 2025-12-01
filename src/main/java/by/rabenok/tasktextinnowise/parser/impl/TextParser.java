@@ -1,11 +1,12 @@
-package by.rabenok.tasktextinnowise.chainofresponsobility;
+package by.rabenok.tasktextinnowise.parser.impl;
 
 import by.rabenok.tasktextinnowise.composite.TextComponent;
-import by.rabenok.tasktextinnowise.composite.TextComposite;
 import by.rabenok.tasktextinnowise.composite.TextType;
+import by.rabenok.tasktextinnowise.composite.impl.TextComposite;
+import by.rabenok.tasktextinnowise.parser.AbstractTextParser;
 
 public class TextParser extends AbstractTextParser {
-  private static final String REGEX_PARAGRAPH = "(?=(\\t| {4}))";
+  private static final String REGEX_PARAGRAPH = "\\R+";
 
   public TextParser() {
     this.successor = new ParagraphParser();
@@ -19,7 +20,6 @@ public class TextParser extends AbstractTextParser {
     for (String paragraph : paragraphs) {
       TextComponent textComponent = successor.parse(paragraph);
       textComposite.add(textComponent);
-      System.out.println(paragraph);
     }
     return textComposite;
   }
