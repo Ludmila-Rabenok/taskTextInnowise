@@ -8,8 +8,8 @@ import by.rabenok.tasktextinnowise.parser.AbstractTextParser;
 public class TextParser extends AbstractTextParser {
   private static final String REGEX_PARAGRAPH = "\\R+";
 
-  public TextParser() {
-    this.successor = new ParagraphParser();
+  public TextParser(AbstractTextParser parser) {
+    this.successor = parser;
   }
 
   @Override

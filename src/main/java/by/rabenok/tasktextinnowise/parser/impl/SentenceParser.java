@@ -8,8 +8,8 @@ import by.rabenok.tasktextinnowise.parser.AbstractTextParser;
 public class SentenceParser extends AbstractTextParser {
   private static final String REGEX_LEXEME = "\\s+";
 
-  public SentenceParser() {
-    this.successor = new LexemeParser();
+  public SentenceParser(AbstractTextParser parser) {
+    this.successor = parser;
   }
   @Override
   public TextComposite parse(String sentence) {

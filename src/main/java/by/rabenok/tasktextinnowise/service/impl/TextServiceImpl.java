@@ -7,51 +7,47 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class TextServiceImpl implements TextService {
   private static final Integer ONE = 1;
-  private static final String DELIMITER = " ";
-  private static final String REGEX_PUNCTUATION = "[^\\w\\s]";
+  private static final Integer TWO = 2;
+  private static final String DELIMITER = "";
+  private static final String REGEX_PUNCTUATION_SPACE = "[\\p{P}\\s]";
 
   @Override
-  public Map<String, Integer> findMaxCountOfSentencesWithEqualWord(TextComponent component) {
-    Map<String, Integer> map = new HashMap<>();
+  public Map<String, Map<String, Integer>> findMaxCountOfSentencesWithEqualWord(TextComponent component) {
+    Map<String, Map<String, Integer>> sentencesAndMapWithWordsAndCount = new HashMap<>();
     List<TextComponent> paragraphs = component.getChildrenComponent();
     for (TextComponent paragraph : paragraphs) {
       List<TextComponent> sentences = paragraph.getChildrenComponent();
       for (TextComponent sentence : sentences) {
+        String sentenceStr = sentence.toString();
         List<TextComponent> lexemes = sentence.getChildrenComponent();
+        Map<String, Integer> wordsAndCountInSentence = new HashMap<>();
         for (TextComponent lexeme : lexemes) {
-          String word = lexeme.toString().replaceAll(REGEX_PUNCTUATION, "");
-          if (map.containsKey(word)) {
-            Integer count = map.get(word);
-            map.put(word, count + ONE);
+          String word = lexeme.toString().replaceAll(REGEX_PUNCTUATION_SPACE, DELIMITER).toLowerCase();
+          if (wordsAndCountInSentence.containsKey(word)) {
+            Integer count = wordsAndCountInSentence.get(word);
+            wordsAndCountInSentence.put(word, count + ONE);
           } else {
-            map.put(word, ONE);
+            wordsAndCountInSentence.put(word, ONE);
           }
         }
+        sentencesAndMapWithWordsAndCount.put(sentenceStr, wordsAndCountInSentence);
       }
     }
-    List<String> wordsWhichEqual = map.entrySet()
+    return sentencesAndMapWithWordsAndCount.entrySet()
             .stream()
-            .filter(x -> x.getValue() > ONE)
-            .map(Map.Entry::getKey)
-            .toList();
-    Map<String, Integer> sentencesAndCountRepeatedWord = new HashMap<>();
-    List<TextComponent> paragraphList = component.getChildrenComponent();
-    for (TextComponent paragraph : paragraphList) {
-      List<TextComponent> sentences = paragraph.getChildrenComponent();
-      for (TextComponent sentence : sentences) {
-        int countRepeatedWordInSentence = 0;
-        for (String word : wordsWhichEqual) {
-          if (sentence.toString().contains(word)) {
-            countRepeatedWordInSentence++;
-          }
-        }
-        sentencesAndCountRepeatedWord.put(sentence.toString(), countRepeatedWordInSentence);
-      }
-    }
-    return sentencesAndCountRepeatedWord;
+            .map(entry -> Map.entry(
+                    entry.getKey(),
+                    entry.getValue().entrySet()
+                            .stream()
+                            .filter(innerEntry -> innerEntry.getValue() > TWO)
+                            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue))
+            ))
+            .filter(e -> !e.getValue().isEmpty())
+            .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
   }
 
   @Override
@@ -82,9 +78,9 @@ public class TextServiceImpl implements TextService {
         List<String> lexemesNew = new ArrayList<>();
         List<TextComponent> lexemes = sentence.getChildrenComponent();
         if (lexemes.size() > ONE) {
-          int sizeLexemes = lexemes.size() - ONE;
+          int indexLastLexeme = lexemes.size() - ONE;
           String firstLexeme = lexemes.get(0).toString();
-          String lastLexeme = lexemes.get(sizeLexemes).toString();
+          String lastLexeme = lexemes.get(indexLastLexeme).toString();
           lexemesNew.add(lastLexeme);
           for (int i = 1; i < lexemes.size() - ONE; i++) {
             lexemesNew.add(lexemes.get(i).toString());
@@ -93,11 +89,7 @@ public class TextServiceImpl implements TextService {
           String sentenceNew = String.join(DELIMITER, lexemesNew);
           sentencesNew.add(sentenceNew);
         } else {
-          StringBuilder sentenceNew = new StringBuilder();
-          for (TextComponent textComponent : lexemes) {
-            sentenceNew.append(textComponent.toString()).append(DELIMITER);
-          }
-          sentencesNew.add(sentenceNew.toString());
+          sentencesNew.add(lexemes.get(0).toString());
         }
       }
     }

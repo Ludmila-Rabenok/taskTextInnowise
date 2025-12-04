@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface TextService {
-  Map<String, Integer> findMaxCountOfSentencesWithEqualWord(TextComponent component);
+  Map<String, Map<String, Integer>> findMaxCountOfSentencesWithEqualWord(TextComponent component);
 
   List<String> sortSentencesASCCountOfLexeme(TextComponent component);
 

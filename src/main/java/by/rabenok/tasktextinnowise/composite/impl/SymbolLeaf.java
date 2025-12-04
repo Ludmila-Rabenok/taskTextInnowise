@@ -6,6 +6,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.util.List;
+import java.util.Objects;
 
 public class SymbolLeaf implements TextComponent {
   private static final Logger LOGGER = LogManager.getLogger();
@@ -38,5 +39,18 @@ public class SymbolLeaf implements TextComponent {
   @Override
   public String toString() {
     return String.valueOf(symbol);
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+    SymbolLeaf that = (SymbolLeaf) o;
+    return symbol == that.symbol && type == that.type;
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(symbol, type);
   }
 }

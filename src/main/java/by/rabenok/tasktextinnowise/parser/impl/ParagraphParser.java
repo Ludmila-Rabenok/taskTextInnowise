@@ -8,8 +8,8 @@ import by.rabenok.tasktextinnowise.parser.AbstractTextParser;
 public class ParagraphParser extends AbstractTextParser {
   private static final String REGEX_SENTENCE = "(?<=[.!?])\\s*";
 
-  public ParagraphParser() {
-    this.successor = new SentenceParser();
+  public ParagraphParser(AbstractTextParser parser) {
+    this.successor = parser;
   }
 
   @Override

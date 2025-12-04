@@ -2,6 +2,9 @@ package by.rabenok.tasktextinnowise.service.impl;
 
 import by.rabenok.tasktextinnowise.composite.TextComponent;
 import by.rabenok.tasktextinnowise.parser.AbstractTextParser;
+import by.rabenok.tasktextinnowise.parser.impl.LexemeParser;
+import by.rabenok.tasktextinnowise.parser.impl.ParagraphParser;
+import by.rabenok.tasktextinnowise.parser.impl.SentenceParser;
 import by.rabenok.tasktextinnowise.parser.impl.TextParser;
 import by.rabenok.tasktextinnowise.service.TextService;
 import org.junit.jupiter.api.AfterEach;
@@ -15,8 +18,11 @@ import java.util.List;
 import java.util.Map;
 
 class TextServiceImplTest {
-  private static final String TEXT = "Hello.\n\nGood hello. See you letter. Buy.";
-  final AbstractTextParser parser = new TextParser();
+  private static final String TEXT = "Hello.\n\nSee the you the later the. Good morning.";
+  final AbstractTextParser parser = new TextParser(
+          new ParagraphParser(
+                  new SentenceParser(
+                          new LexemeParser())));
   TextComponent textComponent;
   final TextService textService = new TextServiceImpl();
 
@@ -31,25 +37,23 @@ class TextServiceImplTest {
   }
 
   @Test
-  void findMaxCountOfSentencesWithEqualWord() {
-    Map<String, Integer> expected = new HashMap<>();
-    expected.put("Good hello. ", 0);
-    expected.put("Buy. ", 0);
-    expected.put("See you letter. ", 0);
-    expected.put("Hello. ", 0);
+  void shouldFindMaxCountOfSentencesWithEqualWord() {
+    Map<String, Map<String, Integer>> expected = new HashMap<>();
+    Map<String, Integer> innerMap = new HashMap<>();
+    innerMap.put("the", 3);
+    expected.put("See the you the later the. ", innerMap);
 
-    Map<String, Integer> actual = textService.findMaxCountOfSentencesWithEqualWord(textComponent);
+    Map<String, Map<String, Integer>> actual = textService.findMaxCountOfSentencesWithEqualWord(textComponent);
 
     Assertions.assertEquals(expected, actual);
   }
 
   @Test
-  void sortSentencesASCCountOfLexeme() {
+  void shouldSortSentencesASCCountOfLexeme() {
     List<String> expected = new ArrayList<>();
-    expected.add("Buy. ");
     expected.add("Hello. ");
-    expected.add("Good hello. ");
-    expected.add("See you letter. ");
+    expected.add("Good morning. ");
+    expected.add("See the you the later the. ");
 
     List<String> actual = textService.sortSentencesASCCountOfLexeme(textComponent);
 
@@ -59,10 +63,9 @@ class TextServiceImplTest {
   @Test
   void shouldSwapFirstAndLastLexemeInSentence() {
     List<String> expected = new ArrayList<>();
-    expected.add("Hello.  ");
-    expected.add("hello.  Good ");
-    expected.add("letter.  you  See ");
-    expected.add("Buy.  ");
+    expected.add("Hello. ");
+    expected.add("the. the you the later See ");
+    expected.add("morning. Good ");
 
     List<String> actual = textService.swapFirstAndLastLexemeInSentence(textComponent);
 
